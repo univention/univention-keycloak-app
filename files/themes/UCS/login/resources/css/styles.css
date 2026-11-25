@@ -38,6 +38,7 @@
     text-decoration-thickness: 1px;
     transition: text-decoration-thickness 250ms;
     margin: 0 0.5rem;
+    white-space: nowrap;
 }
 
 #kc-error-message a {
