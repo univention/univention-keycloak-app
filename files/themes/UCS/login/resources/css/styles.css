@@ -28,6 +28,7 @@
 #umcLoginLinks {
     text-align: center;
     width: 400px;
+    max-width: 100%;
     margin: 1rem auto 0 auto;
 }
 

@@ -835,9 +835,7 @@ ul#kc-totp-supported-apps {
 /*phone*/
 @media (max-width: 767px) {
     .login-pf-page .card-pf {
-        max-width: none;
-        margin-left: 0;
-        margin-right: 0;
+        max-width: 100%;
         padding-top: 0;
         border-top: 0;
         box-shadow: 0 0;
