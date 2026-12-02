@@ -21,4 +21,10 @@ keycloak:
     password: "stub-value"
     realm: "myrealm"
 
+oidc:
+  relyingParty:
+    umcServer:
+      clientSecret:
+        password: "stub-value"
+
 ...
