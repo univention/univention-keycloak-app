@@ -16,6 +16,26 @@ this project adheres to `Semantic Versioning
 Please also consider the `upstream release notes
 <https://www.keycloak.org/docs/latest/release_notes>`_.
 
+Unreleased
+==========
+
+* The login page now marks up its areas with landmarks,
+  so that screen reader users can jump directly to the login form.
+  The cookie banner is now a modal dialog
+  and no longer marks its text as the main content of the page.
+  This fulfills the WCAG success criteria 1.3.1 *Info and Relationships*
+  and 2.4.1 *Bypass Blocks*.
+
+* The username field on the login page now always declares its input purpose,
+  so that browsers and password managers can fill it in reliably.
+  This fulfills the WCAG success criterion 1.3.5 *Identify Input Purpose*.
+
+* The links below the login form no longer break within their text.
+
+* The login card is now centered on narrow screens.
+
+* Updated the base Docker image to incorporate the latest security patches.
+
 Version 26.8.2-nubus1
 =====================
 
