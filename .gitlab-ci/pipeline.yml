@@ -1,0 +1,244 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2023-2026 Univention GmbH
+
+# The regular pipeline (merge requests, main, tags, ...), included from
+# .gitlab-ci.yml. The global variables and the workflow stay in .gitlab-ci.yml.
+
+---
+include:
+  # first, so that the stages of the common-ci included below win over its older ones
+  - local: /.gitlab-ci/gitlab-ci.yml
+  - project: "univention/dev/nubus-for-k8s/common-ci"
+    ref: "v1.74.0"
+    file:
+      - "defaults/stages.yaml"
+      - "defaults/nubus-workflow.yaml"
+      - "jobs/lint-pre-commit.yaml"
+      - "jobs/lint-commit-messages.yaml"
+      # Release only from a protected tag (see the workflow block above) instead
+      # of auto-releasing from main via semantic-release.
+      - "templates/tagged-release.yaml"
+      - "jobs/container-build-external-buildkit.yaml"
+      - "jobs/package-and-publish-helm-charts-external.yaml"
+      - "templates/sonarqube.yaml"
+      - "templates/compose-test.yaml"
+
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.31.0"
+    inputs:
+      pkg-dir: univention-keycloak
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.31.0"
+    inputs:
+      debian-package: univention-keycloak
+      pkg-dir: univention-keycloak
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.31.0"
+
+  # App Center release: create_app_version / update_appcenter / do_release etc.
+  # On a feature branch (MR) creating the version is manual (see the
+  # create_app_version override below); on a protected vX.Y.Z-nubusN tag it is the real
+  # release. The App Center Version comes from the tag (templated into ini.jinja).
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/app-release@2.31.0"
+    inputs:
+      app_id: "keycloak"
+      app_version_from_branch_name: true
+      ucs_base_version: "5.0"
+      changelog_link: "https://docs.software-univention.de/keycloak-app/latest/changelog.html"
+      mail_recipient: "app-announcement@univention.de"
+      mail_sender: "nubus-core@univention.de"
+      mail_subject: "App Release: Keycloak $APP_VERSION"
+      author_alias: "Nubus Core Team"
+      release_text_file: ".gitlab-ci/release_text.txt"
+      appcenter_file_dir: "appcenter/"
+      release_tag_prefix: "v"
+      # Allow re-releasing the same Keycloak version as -nubusN (e.g. v26.6.2-nubus1).
+      release_tag_constraint: '[0-9]+\.[0-9]+\.[0-9]+(-nubus[0-9]+)?'
+      build_stage: "package"
+      release_stage: "publish"
+      cleanup_stage: ".post"
+      additional_update_appcenter_needs:
+        - job: "container-build"
+          parallel:
+            matrix:
+              - IMAGE_NAME: "keycloak"
+                DOCKERFILE_PATH: "docker/keycloak/Dockerfile"
+                BUILD_CONTEXT: "./"
+                BUILD_ARGS: "--opt build-arg:KEYCLOAK_VERSION=$KEYCLOAK_VERSION --opt build-arg:KEYCLOAK_DIST=$KEYCLOAK_DIST"
+          optional: true
+        # So update_appcenter inherits RELEASE_VERSION + PUBLIC_RELEASE (dotenv),
+        # used by compose.jinja to point at the published nubus/nubus-dev image.
+        - pre-semantic-release
+
+  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.74.0"
+
+# Version stamp via common-ci's .tagged-release template. Releases come only from
+# a protected vX.Y.Z-nubusN tag; every other ref is a "<base>-post-<slug>" dev build
+# published to nubus-dev only. Job name kept as "pre-semantic-release" because
+# container-release-attestation depends on it for RELEASE_VERSION.
+# INITIAL_VERSION floors the base at the current Keycloak app version so the next
+# release tag (v26.6.2) does not regress below the App Center's 26.6.1-ucs1.
+pre-semantic-release:
+  extends: .tagged-release
+  variables:
+    INITIAL_VERSION: "26.6.1"
+    # Match the workflow/app-release pattern: only accept "vX.Y.Z-nubusN" tags.
+    RELEASE_TAG_PATTERN: '^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$'
+  # On a release tag, the tag's X.Y.Z must equal KEYCLOAK_VERSION in this file,
+  # otherwise the tag was cut against the wrong commit or the bump was forgotten.
+  # Failing here blocks the release: the build/publish/App Center jobs need this
+  # job's RELEASE_VERSION dotenv, so they cannot proceed without it.
+  before_script:
+    - |
+      set -eu
+      if printf '%s' "${CI_COMMIT_TAG:-}" | grep -qE '^v[0-9]+\.[0-9]+\.[0-9]+(-nubus[0-9]+)?$'; then
+        TAG_VERSION="${CI_COMMIT_TAG#v}"      # strip the leading "v"
+        TAG_VERSION="${TAG_VERSION%%-nubus*}"  # strip any "-nubusN" suffix
+        if [ "${TAG_VERSION}" != "${KEYCLOAK_VERSION}" ]; then
+          echo "ERROR: release tag '${CI_COMMIT_TAG}' (version ${TAG_VERSION}) does not match KEYCLOAK_VERSION '${KEYCLOAK_VERSION}' in .gitlab-ci.yml."
+          echo "Bump KEYCLOAK_VERSION to ${TAG_VERSION}, or re-tag the correct commit."
+          exit 1
+        fi
+        echo "Release tag ${CI_COMMIT_TAG} matches KEYCLOAK_VERSION ${KEYCLOAK_VERSION}."
+      fi
+
+.build-matrix: &build-matrix
+  - IMAGE_NAME: "keycloak"
+    DOCKERFILE_PATH: "docker/keycloak/Dockerfile"
+    BUILD_CONTEXT: "./"
+    BUILD_ARGS: "--opt build-arg:KEYCLOAK_VERSION=$KEYCLOAK_VERSION --opt build-arg:KEYCLOAK_DIST=$KEYCLOAK_DIST"
+  - IMAGE_NAME: "keycloak-bootstrap"
+    DOCKERFILE_PATH: "docker/keycloak-bootstrap/Dockerfile"
+    BUILD_CONTEXT: "./"
+
+container-build:
+  parallel:
+    matrix: *build-matrix
+
+container-malware-scan:
+  parallel:
+    matrix: *build-matrix
+
+container-sign-external:
+  parallel:
+    matrix: *build-matrix
+
+push-image-external:
+  parallel:
+    matrix: *build-matrix
+
+container-release-attestation:
+  needs:
+    - job: container-build
+    - job: push-image-external
+      optional: true
+    - job: pre-semantic-release
+  parallel:
+    matrix: *build-matrix
+
+sbom-upload:
+  parallel:
+    matrix: *build-matrix
+  rules:
+    # the component's release rule matches only "vX.Y.Z" tags
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"'
+
+test-extensions:
+  extends: ".compose-test"
+  needs: []
+  stage: test
+  variables:
+    COMPOSE_TEST_DIR: "extensions/tests"
+    COMPOSE_TEST_SERVICES: "ldap-server udm-rest-api"
+  script:
+    - docker compose run --quiet-pull test
+
+sonarqube:
+  extends: .sonarqube
+  needs: []
+  stage: "test"
+  rules:
+    - if: "$CI_MERGE_REQUEST_IID"
+      when: "manual"
+  allow_failure: true
+
+chart-tests:
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b"
+  stage: "test"
+  needs: []
+  # Run when the charts change, or when the CI config does, since it pins the
+  # testrunner image. On tag pipelines rules:changes is always true, so the
+  # chart is still tested on a release.
+  rules:
+    - changes:
+        - helm/**/*
+        - helm-unittests/**/*
+        - .gitlab-ci.yml
+        - .gitlab-ci/pipeline.yml
+  script:
+    - "helm dep build helm/keycloak"
+    - "helm dep build helm/keycloak-bootstrap"
+    - "pytest -vv helm-unittests"
+
+publish-chart-external:
+  needs:
+    - job: package-helm-charts
+      artifacts: true
+    - job: pre-semantic-release
+      artifacts: true
+
+# Feature branches: creating the App Center version is MANUAL (one click on
+# create_app_version; update_appcenter follows automatically as it needs it).
+# On a vX.Y.Z-nubusN tag it is automatic (the release); on main it refreshes staging.
+# The Renovate Keycloak MR (renovate/keycloak) creates it automatically, so every upstream bump gets a test version.
+# Rules mirror the app-release component, with the MR case set to manual (and the
+# per-rule ENVIRONMENT_NAME kept so the environment/on_stop still resolve).
+create_app_version:
+  # Auto-expire the per-MR test version after 3 days (merges with the component's
+  # environment name/url/on_stop). GitLab then stops the environment, triggering
+  # delete_app_version to remove the temporary App Center version even if the MR
+  # is still open. The component has no input for this, so we set it here.
+  environment:
+    auto_stop_in: "3 days"
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+(-nubus[0-9]+)?$/'
+      variables:
+        ENVIRONMENT_NAME: "release-app/${APP_ID}_$CI_COMMIT_TAG"
+    - if: '$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME == "renovate/keycloak"'
+      variables:
+        ENVIRONMENT_NAME: "branch-app/${APP_ID}_$CI_COMMIT_REF_SLUG"
+    - if: '$CI_MERGE_REQUEST_ID'
+      when: "manual"
+      allow_failure: true
+      variables:
+        ENVIRONMENT_NAME: "branch-app/${APP_ID}_$CI_COMMIT_REF_SLUG"
+    - if: '$CI_COMMIT_REF_NAME == $CI_DEFAULT_BRANCH'
+      variables:
+        ENVIRONMENT_NAME: "staging-app/${APP_ID}_999.0.0-staging"
+
+# Pin the App Center compose image to the built image's content digest. The
+# kaniko build exposes it as the artifact "digests/<image>"; this job already
+# pulls the keycloak build's artifacts via additional_update_appcenter_needs, so
+# we just read it and export KEYCLOAK_IMAGE_DIGEST for compose.jinja. The same
+# digest exists in nubus/nubus-dev (skopeo copies with --preserve-digests). If no
+# keycloak image was built this pipeline (e.g. an MR not touching the image
+# sources), the digest is empty and compose.jinja falls back to RELEASE_VERSION.
+update_appcenter:
+  before_script:
+    - |
+      KEYCLOAK_IMAGE_DIGEST=""
+      if [ -f "${CI_PROJECT_DIR}/digests/keycloak" ]; then
+        KEYCLOAK_IMAGE_DIGEST="$(cat "${CI_PROJECT_DIR}/digests/keycloak")"
+        echo "Pinning App Center compose image to keycloak@${KEYCLOAK_IMAGE_DIGEST}"
+      else
+        echo "No keycloak digest artifact; compose will use the RELEASE_VERSION tag"
+      fi
+      export KEYCLOAK_IMAGE_DIGEST
+
+send_chat_message:
+  rules:
+    - when: never
+
+# GitLab derives allow_failure false for "when: manual" inside rules,
+# so this environment-stop job leaves every pipeline at status "manual"
+# and GitLab auto-merge, which waits for "success",
+# never fires on the Renovate MRs.
+aptly-remove:
+  allow_failure: true
