@@ -53,7 +53,8 @@ include:
       release_tag_prefix: "v"
       # Allow re-releasing the same Keycloak version as -nubusN (e.g. v26.6.2-nubus1).
       release_tag_constraint: '[0-9]+\.[0-9]+\.[0-9]+(-nubus[0-9]+)?'
-      build_stage: "package"
+      # after the builds, before the tests (Jenkins tests need the App Center version)
+      build_stage: "build"
       release_stage: "publish"
       cleanup_stage: ".post"
       additional_update_appcenter_needs:
@@ -197,6 +198,16 @@ create_app_version:
   # is still open. The component has no input for this, so we set it here.
   environment:
     auto_stop_in: "3 days"
+  # last in the build stage, after the image and package builds
+  needs:
+    - job: "pre-semantic-release"
+      artifacts: false
+    - job: "container-build"
+      artifacts: false
+      optional: true
+    - job: "build-deb"
+      artifacts: false
+      optional: true
   rules:
     - if: '$CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+(-nubus[0-9]+)?$/'
       variables:

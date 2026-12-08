@@ -20,8 +20,7 @@ include:
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
     inputs:
       job_name: "keycloak-branch-tests"
-      # stage of update_appcenter; job_needs order them
-      stage: "package"
+      stage: "test"
       jenkins_job: "Keycloak Branch Tests"
       ucs_versions: &keycloak-jenkins-ucs-versions ["5.2-8", "5.3-0"]
       scenarios: "all"
@@ -53,7 +52,7 @@ include:
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
     inputs:
       job_name: "keycloak-product-tests-release"
-      stage: "package"
+      stage: "test"
       jenkins_job: "Keycloak Product Tests"
       ucs_versions: *keycloak-jenkins-ucs-versions
       scenarios: "all"
