@@ -55,13 +55,21 @@ The UCS version for the errata build is defined by the `UCS_VERSION` variable in
 
 ## Bumping the UCS Version
 
-When a new UCS release starts (e.g., moving from 5.2-5 to 5.3-0):
+When a new UCS release starts (e.g., moving from 5.2-7 to 5.2-8):
 
-1. Update `UCS_VERSION` in `.gitlab-ci.yml`:
+1. Update the `value` of `UCS_VERSION` in `.gitlab-ci.yml`:
    ```yaml
-   UCS_VERSION: "5.3-0"
+   UCS_VERSION:
+     value: "5.2-8"
    ```
-2. Commit and push to the new release branch.
+   This moves the errata build (`errata5.2-8`), the aptly version suffix
+   and the Jenkins product tests (nightly report, "Run pipeline") to that version.
+2. Replace the old version in `ucs_versions` of `.gitlab-ci/jenkins-branch-tests.yml`,
+   which lists the UCS versions of the Jenkins branch and release tests.
+   It must contain `UCS_VERSION`, whose merge request tests start automatically.
+   Every version needs its Jenkins folder `UCS-<X.Y>/UCS-<version>`
+   with the jobs "Keycloak Branch Tests" and "Keycloak Product Tests".
+3. Commit and push to the new release branch.
 
 ## Relationship to keycloak-bootstrap container
 

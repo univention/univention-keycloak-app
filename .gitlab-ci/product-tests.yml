@@ -1,0 +1,44 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Univention GmbH
+
+# Jenkins "Keycloak Product Tests" of UCS_VERSION, run with the ci-components
+# jenkins-tests component in pipelines with SCHEDULED_TASK=keycloak-product-tests.
+# Those pipelines run only this job.
+#
+# Schedule: reports the build of the Jenkins timer (08:15) and fails if it is
+# older than MAX_AGE_HOURS. Build > Pipeline schedules: cron "30 11 * * *",
+# Europe/Berlin, branch main, SCHEDULED_TASK=keycloak-product-tests.
+#
+# Run pipeline: triggers a new build. Optional variables (empty: Jenkins default):
+#   APPVERSION=26.8.2-nubus1              test App Center version (default: 999.0.0-staging)
+#   SCENARIOS=keycloak-mixed,no-keycloak  scenarios (default: all)
+#   UCS_VERSION=5.3-0                     UCS version (Jenkins folder)
+#   SCOPE=<ucs.git branch>                default: UCS_VERSION
+#   JENKINS_PARAM_<NAME>=<value>          other Jenkins parameters
+#   JENKINS_BUILD_NUMBER=timer            report the timer build only
+#
+# Must not refer to jobs of .gitlab-ci/pipeline.yml, which these pipelines leave out.
+
+include:
+  # TODO: use the ci-components release tag and drop the image input
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+    inputs:
+      job_name: "keycloak-product-tests"
+      # only GitLab's default stages exist here (build, test, deploy)
+      stage: "test"
+      jenkins_job: "Keycloak Product Tests"
+      ucs_versions: ["$UCS_VERSION"]
+      # SCENARIOS is read from the pipeline variable
+      parameters: |
+        APPVERSION=$APPVERSION
+        SCOPE=${SCOPE:-$UCS_VERSION}
+      # shared with keycloak-product-tests-release (jenkins-branch-tests.yml)
+      resource_group: "jenkins-keycloak-product-tests-$UCS_VERSION"
+      image: "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/jenkins-tests:branch-ekipsang-jenkins-tests-component"
+      job_rules:
+        # schedule: report the Jenkins timer build
+        - if: $SCHEDULED_TASK == "keycloak-product-tests" && $CI_PIPELINE_SOURCE == "schedule"
+          variables:
+            JENKINS_BUILD_NUMBER: "timer"
+        # Run pipeline: trigger a new build
+        - if: $SCHEDULED_TASK == "keycloak-product-tests"

@@ -1,13 +1,15 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # SPDX-FileCopyrightText: 2023-2026 Univention GmbH
 
-# The regular pipeline (merge requests, main, tags, ...), included from
-# .gitlab-ci.yml. The global variables and the workflow stay in .gitlab-ci.yml.
+# The regular pipeline, included from .gitlab-ci.yml unless
+# SCHEDULED_TASK=keycloak-product-tests. Variables and workflow: .gitlab-ci.yml.
 
 ---
 include:
   # first, so that the stages of the common-ci included below win over its older ones
   - local: /.gitlab-ci/gitlab-ci.yml
+  # Jenkins tests of merge requests and release tags
+  - local: /.gitlab-ci/jenkins-branch-tests.yml
   - project: "univention/dev/nubus-for-k8s/common-ci"
     ref: "v1.74.0"
     file:
@@ -184,12 +186,10 @@ publish-chart-external:
     - job: pre-semantic-release
       artifacts: true
 
-# Feature branches: creating the App Center version is MANUAL (one click on
-# create_app_version; update_appcenter follows automatically as it needs it).
-# On a vX.Y.Z-nubusN tag it is automatic (the release); on main it refreshes staging.
-# The Renovate Keycloak MR (renovate/keycloak) creates it automatically, so every upstream bump gets a test version.
-# Rules mirror the app-release component, with the MR case set to manual (and the
-# per-rule ENVIRONMENT_NAME kept so the environment/on_stop still resolve).
+# Merge requests: manual (automatic on renovate/keycloak); update_appcenter and
+# the Jenkins branch tests follow. Tags: the release; main: refreshes staging.
+# Rules mirror the app-release component, with the per-rule ENVIRONMENT_NAME
+# kept so the environment/on_stop still resolve.
 create_app_version:
   # Auto-expire the per-MR test version after 3 days (merges with the component's
   # environment name/url/on_stop). GitLab then stops the environment, triggering

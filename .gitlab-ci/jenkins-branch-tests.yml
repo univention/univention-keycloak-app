@@ -1,0 +1,77 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-FileCopyrightText: 2026 Univention GmbH
+
+# Jenkins Keycloak tests of merge requests and release tags, run with the
+# ci-components jenkins-tests component:
+# https://git.knut.univention.de/univention/dev/tooling/ci-components/-/blob/main/templates/jenkins-tests/README.md
+#
+#   keycloak-branch-tests           merge requests, one job per UCS version;
+#                                   automatic for UCS_VERSION, manual for the others
+#   keycloak-product-tests-release  release tags, manual
+#
+# Both need update_appcenter, which runs once create_app_version is clicked
+# (automatic on renovate/keycloak). Cancelling a job stops its Jenkins build.
+# Each UCS version needs the Jenkins folder UCS-<X.Y>/UCS-<version> with both
+# jobs and the ucs.git branch <version>; ucs_versions must contain UCS_VERSION.
+# Needs the CI/CD variables JENKINS_USER and JENKINS_API_TOKEN (masked, not protected).
+
+include:
+  # TODO: use the ci-components release tag and drop the image input
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+    inputs:
+      job_name: "keycloak-branch-tests"
+      # stage of update_appcenter; job_needs order them
+      stage: "package"
+      jenkins_job: "Keycloak Branch Tests"
+      ucs_versions: &keycloak-jenkins-ucs-versions ["5.2-7", "5.3-0"]
+      scenarios: "all"
+      # SCOPE (ucs.git branch): the pipeline variable, else the UCS version
+      parameters: |
+        KEYCLOAK_BRANCH=$CI_COMMIT_REF_NAME
+        SCOPE=${SCOPE:-$JENKINS_UCS_VERSION}
+      required_parameters: "KEYCLOAK_BRANCH"
+      use_job_needs: true
+      job_needs:
+        # branch apt repo
+        - job: "build-deb"
+          artifacts: false
+        # App Center test version 0.0.0-<branch slug>
+        - job: "update_appcenter"
+          artifacts: false
+      resource_group: "jenkins-keycloak-branch-tests-$JENKINS_UCS_VERSION"
+      image: &jenkins-tests-image "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/jenkins-tests:branch-ekipsang-jenkins-tests-component"
+      # never blocks the merge request
+      job_rules:
+        # UCS_VERSION: automatic
+        - if: $CI_MERGE_REQUEST_IID && $JENKINS_UCS_VERSION == $UCS_VERSION
+          allow_failure: true
+        # other UCS versions: manual
+        - if: $CI_MERGE_REQUEST_IID
+          when: "manual"
+          allow_failure: true
+
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+    inputs:
+      job_name: "keycloak-product-tests-release"
+      stage: "package"
+      jenkins_job: "Keycloak Product Tests"
+      ucs_versions: *keycloak-jenkins-ucs-versions
+      scenarios: "all"
+      # APP_VERSION: dotenv of create_app_version
+      parameters: |
+        APPVERSION=$APP_VERSION
+        SCOPE=$JENKINS_UCS_VERSION
+      required_parameters: "APPVERSION"
+      use_job_needs: true
+      job_needs:
+        - job: "create_app_version"
+        - job: "update_appcenter"
+          artifacts: false
+      # shared with keycloak-product-tests (product-tests.yml)
+      resource_group: "jenkins-keycloak-product-tests-$JENKINS_UCS_VERSION"
+      image: *jenkins-tests-image
+      job_rules:
+        # does not block the release
+        - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"
+          when: "manual"
+          allow_failure: true

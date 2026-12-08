@@ -13,10 +13,39 @@ variables:
   KEYCLOAK_DIST: "${PACKAGE_REGISTRY}/$KEYCLOAK_VERSION/keycloak-$KEYCLOAK_VERSION.tar.gz"
   # Documentation build uses this variable to determine the artifact output directory.
   DOC_TARGET_VERSION: "26.x"
-  # UCS version used for the aptly pre-release version suffix on feature branches.
+  # UCS version of the aptly version suffix and the Jenkins tests.
   # Bump this when starting a new UCS release branch.
-  UCS_VERSION: "5.2-7"
+  UCS_VERSION:
+    value: "5.2-7"
+    description: >-
+      Product tests: UCS version (Jenkins folder UCS-<X.Y>/UCS-<version>), e.g. 5.3-0.
+      Keep the default for the regular pipeline.
   RENOVATE_USER_ID: "1393"
+  # Run pipeline form fields
+  SCHEDULED_TASK:
+    value: "regular"
+    options:
+      - "regular"
+      - "keycloak-product-tests"
+    description: >-
+      regular: the normal pipeline.
+      keycloak-product-tests: only the Jenkins Keycloak Product Tests
+      (fields below; empty: Jenkins default).
+  APPVERSION:
+    value: ""
+    description: >-
+      Product tests: App Center version, e.g. 26.8.2-nubus1.
+      Empty: the newest version of the test App Center (999.0.0-staging).
+  SCENARIOS:
+    value: ""
+    description: >-
+      Product tests: comma separated scenarios, e.g. keycloak-mixed,no-keycloak.
+      Empty: all scenarios.
+  SCOPE:
+    value: ""
+    description: >-
+      Product tests: ucs.git branch of the scenarios.
+      Empty: UCS_VERSION.
 
 # keycloak defines its own workflow (this REPLACES the shared nubus-workflow) so
 # it can release from "vX.Y.Z-nubusN" tags. The App Center can
@@ -40,4 +69,8 @@ workflow:
     - if: '$CI_PIPELINE_SOURCE == "web"'
 
 include:
+  # SCHEDULED_TASK=keycloak-product-tests runs only the product tests
+  - local: /.gitlab-ci/product-tests.yml
   - local: /.gitlab-ci/pipeline.yml
+    rules:
+      - if: '$SCHEDULED_TASK != "keycloak-product-tests"'
