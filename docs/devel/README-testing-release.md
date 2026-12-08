@@ -132,14 +132,14 @@ Keycloak version the image is built from.
    The `<branch-slug>` is the same slug the branch package repository uses (see [README-debian-package.md](README-debian-package.md)),
    so the branch name is all you need to install both.
    Install/test it on a test UCS. The version is removed automatically when the MR is closed/merged (or after 3 days).
-1. [ ] Use the [keycloak branch tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-5/view/Branch%20tests/job/Keycloak%20Branch%20Tests/) to test your changes.
+1. [ ] Use the [keycloak branch tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Branch%20tests/job/Keycloak%20Branch%20Tests/) to test your changes.
     * Set the **`KEYCLOAK_APPVERSION`** job parameter to the test App Center version created above (`0.0.0-<branch-slug>`) so the test installs that version from the test App Center.
-    * for manual testing [create personal keycloak env job](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-5/view/Personal%20environments/job/UcsKeycloakEnvironment/).
+    * for manual testing [create personal keycloak env job](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Personal%20environments/job/UcsKeycloakEnvironment/).
 1. [ ] Once tests are green and QA approved the MR, merge into `main` and wait for the pipeline. The `main` pipeline keeps the `999.0.0-staging` App Center version up to date.
-1. [ ] Run or wait for the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-5/job/Keycloak%20Product%20Tests/).
+1. [ ] Run or wait for the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/job/Keycloak%20Product%20Tests/).
 
 ### Release the app
-1. [ ] Check the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-5/job/Keycloak%20Product%20Tests/) are green.
+1. [ ] Check the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/job/Keycloak%20Product%20Tests/) are green.
 1. [ ] Make sure `KEYCLOAK_VERSION` in `.gitlab-ci.yml` is the version you are releasing and that `main` is at the commit you want to release. The release pipeline fails fast if the tag's `X.Y.Z` does not match `KEYCLOAK_VERSION`.
 1. [ ] Create and push a **protected** `vX.Y.Z` tag on the `main` commit, matching the version (e.g. `v26.6.2`). To re-release the same Keycloak version with a new App Center revision, use a `-nubusN` suffix (`v26.6.2-nubus1`, `v26.6.2-nubus2`, ...):
    ```

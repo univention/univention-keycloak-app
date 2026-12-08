@@ -23,7 +23,7 @@ include:
       # stage of update_appcenter; job_needs order them
       stage: "package"
       jenkins_job: "Keycloak Branch Tests"
-      ucs_versions: &keycloak-jenkins-ucs-versions ["5.2-7", "5.3-0"]
+      ucs_versions: &keycloak-jenkins-ucs-versions ["5.2-8", "5.3-0"]
       scenarios: "all"
       # SCOPE (ucs.git branch): the pipeline variable, else the UCS version
       parameters: |
