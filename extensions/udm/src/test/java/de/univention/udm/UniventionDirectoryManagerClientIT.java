@@ -80,7 +80,7 @@ class UniventionDirectoryManagerClientIT {
 
     @Test
     void testCreateAndSearchUserUsingQuery() throws IOException, InterruptedException {
-        String testUsername = faker.internet().username();
+        String testUsername = faker.credentials().username();
         User newUser = new User();
         Map<String, Object> properties = new HashMap<>();
         properties.put("username", testUsername);
@@ -114,7 +114,7 @@ class UniventionDirectoryManagerClientIT {
 
     @Test
     void testCreateAndSearchUserUsingFilter() throws IOException, InterruptedException {
-        String testUsername = faker.internet().username();
+        String testUsername = faker.credentials().username();
         User newUser = new User();
         Map<String, Object> properties = new HashMap<>();
         properties.put("username", testUsername);
@@ -147,7 +147,7 @@ class UniventionDirectoryManagerClientIT {
 
     @Test
     void testCreateSameUserTwice() throws IOException, InterruptedException {
-        String testUsername = faker.internet().username();
+        String testUsername = faker.credentials().username();
         User newUser = new User();
         Map<String, Object> properties = new HashMap<>();
         properties.put("username", testUsername);
@@ -168,7 +168,7 @@ class UniventionDirectoryManagerClientIT {
 
     @Test
     void testSearchNonExistentUser() throws IOException, InterruptedException {
-        String nonExistentUsername = faker.internet().username();
+        String nonExistentUsername = faker.credentials().username();
         Map<String, Object> query = new HashMap<>();
         query.put("username", nonExistentUsername);
         UserSearchParams searchParams = UserSearchParams.builder()
@@ -198,7 +198,7 @@ class UniventionDirectoryManagerClientIT {
         List<String> testUsernames = new ArrayList<>();
 
         for (int i = 0; i < numTestUsers; i++) {
-            String testUsername = faker.internet().username();
+            String testUsername = faker.credentials().username();
             testUsernames.add(testUsername);
 
             User newUser = new User();
@@ -267,7 +267,7 @@ class UniventionDirectoryManagerClientIT {
 
     @Test
     void testUserAttributes() throws IOException, InterruptedException {
-        String testUsername = faker.internet().username();
+        String testUsername = faker.credentials().username();
         User newUser = new User();
         Map<String, Object> properties = new HashMap<>();
         properties.put("username", testUsername);
