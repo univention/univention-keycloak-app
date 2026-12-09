@@ -34,6 +34,13 @@ Unreleased
 
 * The login card is now centered on narrow screens.
 
+* Removed the environment variable ``JAVA_TOOL_OPTIONS=-XX:-UseBASE64Intrinsics``
+  from the Keycloak image.
+  The image now contains an OpenJDK version that fixes
+  the Java4Shell vulnerability :uv:cve:`2026-114938`.
+  If you set ``JAVA_TOOL_OPTIONS`` yourself to apply this mitigation,
+  you can remove it.
+
 * Updated the base Docker image to incorporate the latest security patches.
 
 Version 26.8.2-nubus1
