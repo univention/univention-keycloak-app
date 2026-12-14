@@ -12,7 +12,7 @@ include:
 mirror-keycloak:
   stage: prepare
   image:
-    name: docker-registry.knut.univention.de/knut/pipeline_helper@sha256:63dc085c158fea00a6fe13d712c9d38ecfcf3a3c68d2ff15e515d39a9b0f7b3e
+    name: docker-registry.knut.univention.de/knut/pipeline_helper@sha256:41dd40779c0e54cf47a232bda69d5f5b330294f62759063e0d431e323889aade
   script:
     - |
       export KEYCLOAK_FILE="$(basename "${KEYCLOAK_SOURCE}")"
@@ -42,7 +42,7 @@ docs-pipeline-config:
       when: "manual"
       allow_failure: true
   image:
-    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:1fb6b7c908a9bc40f86d6ce424cefe7cab4d389390bfa00e0a638e8a687f4dee
+    name: docker-registry.knut.univention.de/knut/deb-builder@sha256:72ffe18f46c04f5a8b9f484c8c20e6dae5949bb73746f78a0a35d6e04c544aef
     entrypoint: [""]
   script:
     - .gitlab-ci/build-ci
