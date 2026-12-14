@@ -16,8 +16,7 @@
 # Needs the CI/CD variables JENKINS_USER and JENKINS_API_TOKEN (masked, not protected).
 
 include:
-  # TODO: use the ci-components release tag and drop the image input
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
     inputs:
       job_name: "keycloak-branch-tests"
       stage: "test"
@@ -38,7 +37,6 @@ include:
         - job: "update_appcenter"
           artifacts: false
       resource_group: "jenkins-keycloak-branch-tests-$JENKINS_UCS_VERSION"
-      image: &jenkins-tests-image "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/jenkins-tests:branch-ekipsang-jenkins-tests-component"
       # never blocks the merge request
       job_rules:
         # UCS_VERSION: automatic
@@ -49,7 +47,7 @@ include:
           when: "manual"
           allow_failure: true
 
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
     inputs:
       job_name: "keycloak-product-tests-release"
       stage: "test"
@@ -68,7 +66,6 @@ include:
           artifacts: false
       # shared with keycloak-product-tests (product-tests.yml)
       resource_group: "jenkins-keycloak-product-tests-$JENKINS_UCS_VERSION"
-      image: *jenkins-tests-image
       job_rules:
         # does not block the release
         - if: $CI_COMMIT_TAG =~ /^v[0-9]+\.[0-9]+\.[0-9]+-nubus[0-9]+$/ && $CI_COMMIT_REF_PROTECTED == "true"

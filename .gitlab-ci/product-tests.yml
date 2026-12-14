@@ -20,8 +20,7 @@
 # Must not refer to jobs of .gitlab-ci/pipeline.yml, which these pipelines leave out.
 
 include:
-  # TODO: use the ci-components release tag and drop the image input
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@ekipsang/jenkins-tests-component"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
     inputs:
       job_name: "keycloak-product-tests"
       # only GitLab's default stages exist here (build, test, deploy)
@@ -34,7 +33,6 @@ include:
         SCOPE=${SCOPE:-$UCS_VERSION}
       # shared with keycloak-product-tests-release (jenkins-branch-tests.yml)
       resource_group: "jenkins-keycloak-product-tests-$UCS_VERSION"
-      image: "gitregistry.knut.univention.de/univention/dev/tooling/ci-components/jenkins-tests:branch-ekipsang-jenkins-tests-component"
       job_rules:
         # schedule: report the Jenkins timer build
         - if: $SCHEDULED_TASK == "keycloak-product-tests" && $CI_PIPELINE_SOURCE == "schedule"
