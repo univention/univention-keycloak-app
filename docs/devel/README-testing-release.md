@@ -16,17 +16,30 @@ All tests have to pass before releasing a new version of the keycloak app.
 
 We have unit test for the univention-ldap-mapper. These are executed during the image build.
 
-## ucs-test-keycloak and test jobs
+## ucs-test-keycloak and Jenkins jobs
 
-The core of the product test should be done in ucs-test-keycloak and our
-jenkins jobs. We should try to automate as much as possible. Currently we have
-jobs for (https://jenkins2022.knut.univention.de/job/UCS-5.0/job/UCS-5.0-3/view/Keycloak/)
-* Login Performance
-* Product Tests
-  * Maria DB setup
-  * Setup with two backup's
-  * Update scenario
-  * keycloak external FQDN
+The product tests are ucs-test-keycloak scenarios that run on Jenkins:
+
+* [Keycloak Branch Tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Branch%20tests/job/Keycloak%20Branch%20Tests/) tests a keycloak-app branch.
+* [Keycloak Product Tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/job/Keycloak%20Product%20Tests/) tests an App Center version.
+  Jenkins runs it every morning against `999.0.0-staging`.
+
+GitLab CI starts these jobs for you (with the [jenkins-tests component](https://git.knut.univention.de/univention/dev/tooling/ci-components/-/blob/main/templates/jenkins-tests/README.md)),
+waits for them and shows the results in the MR test widget and the pipeline's **Tests** tab:
+
+* **Merge requests:** `keycloak-branch-tests` starts once `update_appcenter` is done.
+  Other UCS versions have a play button.
+* **Release tags:** `keycloak-product-tests-release` is a manual job.
+* **Every day:** a pipeline schedule on `main` reports the morning Jenkins run.
+
+The test jobs never block a merge request or a release.
+Cancelling a job also stops its Jenkins build.
+
+### Run the product tests yourself
+
+Go to **Build > Pipelines > Run pipeline** on `main`, pick `SCHEDULED_TASK=keycloak-product-tests`,
+and fill in `APPVERSION` if you want to test a specific version.
+Leave the other fields empty to use the Jenkins defaults.
 
 ## Manuall testing
 
@@ -71,7 +84,7 @@ service slapd restart
 
 ## Via jenkins job
 
-Or use the https://jenkins2022.knut.univention.de/job/UCS-5.0/job/UCS-5.0-3/view/Keycloak/job/UcsKeycloakEnvironment/ Jenkins job
+Or use the https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Personal%20environments/job/UcsKeycloakEnvironment/ Jenkins job
 to create a test environment (primary + keycloak and backup + keycloak). The docker image for the keycloak app can be changed via
 the `KEYCLOAK_IMAGE` parameter.
 
@@ -115,7 +128,8 @@ tag only when no image is built in the pipeline).
 Keycloak version the image is built from.
 
 > `UCS_VERSION` is **not** part of this release process;
-> it only sets the aptly pre-release suffix for the separate `univention-keycloak` Debian package.
+> it sets the aptly pre-release suffix for the separate `univention-keycloak` Debian package
+> and the UCS version the Jenkins tests run on.
 
 ### Make your changes
 
@@ -132,11 +146,10 @@ Keycloak version the image is built from.
    The `<branch-slug>` is the same slug the branch package repository uses (see [README-debian-package.md](README-debian-package.md)),
    so the branch name is all you need to install both.
    Install/test it on a test UCS. The version is removed automatically when the MR is closed/merged (or after 3 days).
-1. [ ] Use the [keycloak branch tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Branch%20tests/job/Keycloak%20Branch%20Tests/) to test your changes.
-    * Set the **`KEYCLOAK_APPVERSION`** job parameter to the test App Center version created above (`0.0.0-<branch-slug>`) so the test installs that version from the test App Center.
+1. [ ] Check the Jenkins branch tests in the MR test widget. They start after `update_appcenter`.
     * for manual testing [create personal keycloak env job](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Personal%20environments/job/UcsKeycloakEnvironment/).
 1. [ ] Once tests are green and QA approved the MR, merge into `main` and wait for the pipeline. The `main` pipeline keeps the `999.0.0-staging` App Center version up to date.
-1. [ ] Run or wait for the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/job/Keycloak%20Product%20Tests/).
+1. [ ] Wait for the daily product tests, or [run them yourself](#run-the-product-tests-yourself).
 
 ### Release the app
 1. [ ] Check the [keycloak product tests](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/job/Keycloak%20Product%20Tests/) are green.
@@ -148,6 +161,7 @@ Keycloak version the image is built from.
    ```
 1. [ ] The tag pipeline automatically builds and pushes the image to the public `nubus` registry, creates App Center version `X.Y.Z` (or `X.Y.Z-nubusN`) and uploads it to the **test** App Center.
 1. [ ] Verify the version in the Provider Portal.
+1. [ ] Optional: run **`keycloak-product-tests-release`** in the tag pipeline to test this exact version.
 1. [ ] Trigger the manual **`do_release`** job in the tag pipeline to promote the app to the **production** App Center (it runs the `copy_from_appcenter.test.sh` + `update_mirror.sh` steps on `omar` for you - no manual SSH needed). Confirm the manual **`check_release`** job when prompted.
 1. [ ] The `create_gitlab_release` job creates the GitLab release, and `send_mail` / `send_chat_message` announce it to `app-announcement@univention.de` and the `#keycloak` channel automatically.
 1. [ ] Update the keycloak version strings in the [security scan job](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/Apps/job/keycloak/job/AppAutotestSecurityMonitoring/configure). (Version number in General -> String Parameter -> STARTING_VERSION -> Default Value and in the description box below)
