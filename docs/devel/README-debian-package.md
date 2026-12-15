@@ -69,7 +69,8 @@ When a new UCS release starts (e.g., moving from 5.2-7 to 5.2-8):
    It must contain `UCS_VERSION`, whose merge request tests start automatically.
    Every version needs its Jenkins folder `UCS-<X.Y>/UCS-<version>`
    with the jobs "Keycloak Branch Tests" and "Keycloak Product Tests".
-3. Commit and push to the new release branch.
+3. Update the Jenkins links (`UCS-<X.Y>/UCS-<version>`) in [README-testing-release.md](README-testing-release.md).
+4. Commit and push to the new release branch.
 
 ## Relationship to keycloak-bootstrap container
 
