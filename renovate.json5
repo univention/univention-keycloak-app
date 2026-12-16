@@ -4,6 +4,11 @@
     "de.univention:udm"
   ],
 
+  // The hourly common-renovate schedule for this repository should only bring Keycloak sooner;
+  // everything else waits for the daily run at 04:19.
+  "timezone": "Europe/Madrid",
+  "schedule": ["* 4-5 * * *"],
+
   "registryAliases": {
     "$CI_SERVER_FQDN": "git.knut.univention.de"
   },
@@ -38,6 +43,7 @@
       ],
       "groupName": "Keycloak",
       "rebaseWhen": "behind-base-branch",
+      "schedule": ["at any time"],
       "semanticCommitType": "fix",
       "semanticCommitScope": "keycloak",
       "prBodyNotes": [
