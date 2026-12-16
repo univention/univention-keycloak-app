@@ -16,8 +16,10 @@ this project adheres to `Semantic Versioning
 Please also consider the `upstream release notes
 <https://www.keycloak.org/docs/latest/release_notes>`_.
 
-Unreleased
-==========
+Version 26.8.3-nubus1
+=====================
+
+Released: 16. Dec 2026
 
 * The login page now marks up its areas with landmarks,
   so that screen reader users can jump directly to the login form.
@@ -42,6 +44,49 @@ Unreleased
   you can remove it.
 
 * Updated the base Docker image to incorporate the latest security patches.
+
+* The app updates to :program:`Keycloak` version 26.8.3:
+  https://www.keycloak.org/2026/12/keycloak-2683-released
+
+* This version fixes the following CVEs:
+
+  * :uv:cve:`2026-18967`
+  * :uv:cve:`2026-97176`
+  * :uv:cve:`2026-105302`
+  * :uv:cve:`2026-107604`
+  * :uv:cve:`2026-109082`
+  * :uv:cve:`2026-114438`
+  * :uv:cve:`2026-116470`
+  * :uv:cve:`2026-116468`
+  * :uv:cve:`2026-117627`
+  * :uv:cve:`2026-117859`
+  * :uv:cve:`2026-117688`
+  * :uv:cve:`2026-118030`
+  * :uv:cve:`2026-118947`
+  * :uv:cve:`2026-118959`
+  * :uv:cve:`2026-119605`
+  * :uv:cve:`2026-119210`
+  * :uv:cve:`2026-119276`
+  * :uv:cve:`2026-119281`
+  * :uv:cve:`2026-119280`
+  * :uv:cve:`2026-110261`
+  * :uv:cve:`2026-110260`
+  * :uv:cve:`2026-110257`
+  * :uv:cve:`2026-110263`
+  * :uv:cve:`2026-110258`
+  * :uv:cve:`2026-107314`
+  * :uv:cve:`2026-107315`
+  * :uv:cve:`2026-119277`
+  * :uv:cve:`2026-110879`
+  * :uv:cve:`2026-118489`
+  * :uv:cve:`2026-135100`
+  * :uv:cve:`2026-133222`
+  * :uv:cve:`2026-127227`
+  * :uv:cve:`2026-133434`
+  * :uv:cve:`2026-133431`
+  * :uv:cve:`2026-133227`
+  * :uv:cve:`2026-114461`
+  * :uv:cve:`2026-112206`
 
 Version 26.8.2-nubus1
 =====================
