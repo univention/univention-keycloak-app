@@ -105,7 +105,7 @@ helm install my-release ${CI_PROJECT_NAME}/keycloak-bootstrap
 | waitForDependency.image.pullPolicy | string | `nil` |  |
 | waitForDependency.image.registry | string | `nil` |  |
 | waitForDependency.image.repository | string | `"nubus/images/wait-for-dependency"` |  |
-| waitForDependency.image.tag | string | `"0.36.24@sha256:9b8db340a0058d45bea72b7075fc9bbde86c47f25bb27193d2efc588892881e7"` |  |
+| waitForDependency.image.tag | string | `"0.36.25@sha256:450275de2df6e32c749a0ceb19cd5a3da80cd6da4152e5719a1b212ad35b94dd"` |  |
 
 ## Uninstalling the Chart
 
