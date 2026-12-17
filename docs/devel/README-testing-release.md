@@ -27,7 +27,7 @@ The product tests are ucs-test-keycloak scenarios that run on Jenkins:
 GitLab CI starts these jobs for you (with the [jenkins-tests component](https://git.knut.univention.de/univention/dev/tooling/ci-components/-/blob/main/templates/jenkins-tests/README.md)),
 waits for them and shows the results in the MR test widget and the pipeline's **Tests** tab:
 
-* **Merge requests:** `keycloak-branch-tests` starts once `update_appcenter` is done.
+* **Merge requests:** `keycloak-branch-tests` starts once `update_appcenter` and `push-image-external: [keycloak]` are done.
   Other UCS versions have a play button.
 * **Release tags:** `keycloak-product-tests-release` is a manual job.
 * **Every day:** a pipeline schedule on `main` reports the morning Jenkins run.
@@ -146,7 +146,7 @@ Keycloak version the image is built from.
    The `<branch-slug>` is the same slug the branch package repository uses (see [README-debian-package.md](README-debian-package.md)),
    so the branch name is all you need to install both.
    Install/test it on a test UCS. The version is removed automatically when the MR is closed/merged (or after 3 days).
-1. [ ] Check the Jenkins branch tests in the MR test widget. They start after `update_appcenter`.
+1. [ ] Check the Jenkins branch tests in the MR test widget. They start after `update_appcenter` and the keycloak `push-image-external`.
     * for manual testing [create personal keycloak env job](https://jenkins2022.knut.univention.de/job/UCS-5.2/job/UCS-5.2-8/view/Personal%20environments/job/UcsKeycloakEnvironment/).
 1. [ ] Once tests are green and QA approved the MR, merge into `main` and wait for the pipeline. The `main` pipeline keeps the `999.0.0-staging` App Center version up to date.
 1. [ ] Wait for the daily product tests, or [run them yourself](#run-the-product-tests-yourself).

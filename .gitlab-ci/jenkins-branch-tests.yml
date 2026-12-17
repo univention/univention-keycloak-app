@@ -10,7 +10,8 @@
 #   keycloak-product-tests-release  release tags, manual
 #
 # Both need update_appcenter, which runs once create_app_version is clicked
-# (automatic on renovate/keycloak). Cancelling a job stops its Jenkins build.
+# (automatic on renovate/keycloak), and the keycloak push-image-external, so
+# they run in the jenkins-tests stage. Cancelling a job stops its Jenkins build.
 # Each UCS version needs the Jenkins folder UCS-<X.Y>/UCS-<version> with both
 # jobs and the ucs.git branch <version>; ucs_versions must contain UCS_VERSION.
 # Needs the CI/CD variables JENKINS_USER and JENKINS_API_TOKEN (masked, not protected).
@@ -19,7 +20,8 @@ include:
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
     inputs:
       job_name: "keycloak-branch-tests"
-      stage: "test"
+      # after publish, for push-image-external
+      stage: "jenkins-tests"
       jenkins_job: "Keycloak Branch Tests"
       ucs_versions: &keycloak-jenkins-ucs-versions ["5.2-8", "5.3-0"]
       scenarios: "all"
@@ -36,6 +38,16 @@ include:
         # App Center test version 0.0.0-<branch slug>
         - job: "update_appcenter"
           artifacts: false
+        # the image the App Center version installs
+        - job: "push-image-external"
+          artifacts: false
+          optional: true
+          parallel:
+            matrix:
+              - IMAGE_NAME: "keycloak"
+                DOCKERFILE_PATH: "docker/keycloak/Dockerfile"
+                BUILD_CONTEXT: "./"
+                BUILD_ARGS: "--opt build-arg:KEYCLOAK_VERSION=$KEYCLOAK_VERSION --opt build-arg:KEYCLOAK_DIST=$KEYCLOAK_DIST"
       resource_group: "jenkins-keycloak-branch-tests-$JENKINS_UCS_VERSION"
       # never blocks the merge request
       job_rules:
@@ -50,7 +62,8 @@ include:
   - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
     inputs:
       job_name: "keycloak-product-tests-release"
-      stage: "test"
+      # after publish, for push-image-external
+      stage: "jenkins-tests"
       jenkins_job: "Keycloak Product Tests"
       ucs_versions: *keycloak-jenkins-ucs-versions
       scenarios: "all"
@@ -64,6 +77,16 @@ include:
         - job: "create_app_version"
         - job: "update_appcenter"
           artifacts: false
+        # the image the App Center version installs
+        - job: "push-image-external"
+          artifacts: false
+          optional: true
+          parallel:
+            matrix:
+              - IMAGE_NAME: "keycloak"
+                DOCKERFILE_PATH: "docker/keycloak/Dockerfile"
+                BUILD_CONTEXT: "./"
+                BUILD_ARGS: "--opt build-arg:KEYCLOAK_VERSION=$KEYCLOAK_VERSION --opt build-arg:KEYCLOAK_DIST=$KEYCLOAK_DIST"
       # shared with keycloak-product-tests (product-tests.yml)
       resource_group: "jenkins-keycloak-product-tests-$JENKINS_UCS_VERSION"
       job_rules:

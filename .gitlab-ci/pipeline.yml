@@ -72,6 +72,22 @@ include:
 
   - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.74.0"
 
+# The stages of common-ci's defaults/stages.yaml, plus jenkins-tests:
+# the Jenkins Keycloak tests, which install the image pushed in publish.
+# Keep in line with the common-ci ref above.
+stages:
+  - "prepare"
+  - "build"
+  - "test"
+  - "trigger"
+  - "package"
+  - "publish"
+  - "jenkins-tests"
+  - "deploy"
+  - "analysis"
+  - "attest"
+  - "lint"
+
 # Version stamp via common-ci's .tagged-release template. Releases come only from
 # a protected vX.Y.Z-nubusN tag; every other ref is a "<base>-post-<slug>" dev build
 # published to nubus-dev only. Job name kept as "pre-semantic-release" because
