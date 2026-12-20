@@ -25,20 +25,20 @@ include:
       - "templates/sonarqube.yaml"
       - "templates/compose-test.yaml"
 
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-aptly@2.37.0"
     inputs:
       pkg-dir: univention-keycloak
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/debian-errata-build@2.37.0"
     inputs:
       debian-package: univention-keycloak
       pkg-dir: univention-keycloak
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/ai-review@2.37.0"
 
   # App Center release: create_app_version / update_appcenter / do_release etc.
   # On a feature branch (MR) creating the version is manual (see the
   # create_app_version override below); on a protected vX.Y.Z-nubusN tag it is the real
   # release. The App Center Version comes from the tag (templated into ini.jinja).
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/app-release@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/app-release@2.37.0"
     inputs:
       app_id: "keycloak"
       app_version_from_branch_name: true
@@ -179,7 +179,7 @@ sonarqube:
   allow_failure: true
 
 chart-tests:
-  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.2@sha256:ddbefe5c47007c0a95ca9fb9052a920bfc5c80fb03f254bd6f5fd532c60c425b"
+  image: "gitregistry.knut.univention.de/univention/dev/nubus-for-k8s/common-helm/testrunner:0.30.4@sha256:ba5745426bc2486c1404bce21362c1bdc8f34df9cb48e519dfd4ed8c2fb1769c"
   stage: "test"
   needs: []
   # Run when the charts change, or when the CI config does, since it pins the

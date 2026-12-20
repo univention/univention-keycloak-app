@@ -20,7 +20,7 @@
 # Must not refer to jobs of .gitlab-ci/pipeline.yml, which these pipelines leave out.
 
 include:
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.37.0"
     inputs:
       job_name: "keycloak-product-tests"
       # only GitLab's default stages exist here (build, test, deploy)

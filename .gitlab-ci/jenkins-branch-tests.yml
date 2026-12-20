@@ -17,7 +17,7 @@
 # Needs the CI/CD variables JENKINS_USER and JENKINS_API_TOKEN (masked, not protected).
 
 include:
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.37.0"
     inputs:
       job_name: "keycloak-branch-tests"
       # after publish, for push-image-external
@@ -59,7 +59,7 @@ include:
           when: "manual"
           allow_failure: true
 
-  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.32.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/tooling/ci-components/jenkins-tests@2.37.0"
     inputs:
       job_name: "keycloak-product-tests-release"
       # after publish, for push-image-external
