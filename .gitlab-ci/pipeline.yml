@@ -70,7 +70,7 @@ include:
         # used by compose.jinja to point at the published nubus/nubus-dev image.
         - pre-semantic-release
 
-  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.74.0"
+  - component: "$CI_SERVER_FQDN/univention/dev/nubus-for-k8s/common-ci/vul-man@v1.75.0"
 
 # The stages of common-ci's defaults/stages.yaml, plus jenkins-tests:
 # the Jenkins Keycloak tests, which install the image pushed in publish.
