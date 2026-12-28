@@ -16,6 +16,37 @@ this project adheres to `Semantic Versioning
 Please also consider the `upstream release notes
 <https://www.keycloak.org/docs/latest/release_notes>`_.
 
+Version 26.8.4-nubus1
+=====================
+
+Released: 28. Dec 2026
+
+* Updated the base Docker image to incorporate the latest security patches.
+
+* The app updates to :program:`Keycloak` version 26.8.4:
+  https://www.keycloak.org/2026/12/keycloak-2684-released
+
+* This version fixes the following CVEs:
+
+  * :uv:cve:`2026-118425`
+  * :uv:cve:`2026-28367`
+  * :uv:cve:`2026-28368`
+  * :uv:cve:`2026-28369`
+  * :uv:cve:`2026-125652`
+  * :uv:cve:`2026-133221`
+  * :uv:cve:`2026-133220`
+  * :uv:cve:`2026-133228`
+  * :uv:cve:`2026-133224`
+  * :uv:cve:`2026-133225`
+  * :uv:cve:`2026-133537`
+  * :uv:cve:`2026-133536`
+  * :uv:cve:`2026-136703`
+  * :uv:cve:`2026-137602`
+  * :uv:cve:`2026-143801`
+  * :uv:cve:`2026-135768`
+  * :uv:cve:`2026-144906`
+  * :uv:cve:`2026-148842`
+
 Version 26.8.3-nubus1
 =====================
 
